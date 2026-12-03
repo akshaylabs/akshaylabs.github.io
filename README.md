@@ -54,11 +54,11 @@ Most personal sites lock their identity to whatever topics their author wrote fi
 ## How Knowledge Grows Here
 
 ```text
-  ╭──────────────╮       ╭──────────────╮       ╭──────────────╮
-  │   SEEDLING   │ ───▶  │   BUDDING    │ ───▶  │  EVERGREEN   │
-  ╰──────────────╯       ╰──────────────╯       ╰──────────────╯
-   Quick sparks,          Active prototypes,     Thorough guides,
-   snippets & notes       evolving ideas         complete references
+  +----------------+      +----------------+      +----------------+
+  |    SEEDLING    | ---> |    BUDDING     | ---> |   EVERGREEN    |
+  +----------------+      +----------------+      +----------------+
+  Quick sparks,           Active builds &         Thorough guides &
+  snippets & notes        evolving ideas          full references
 ```
 
 ### Smart Highlights Selection
