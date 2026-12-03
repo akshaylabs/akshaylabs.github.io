@@ -14,7 +14,10 @@
   {{- end -}}
 {{- end -}}
 
-{{- range $posts -}}
+{{- $evergreen := where $posts ".Params.stage" "evergreen" -}}
+{{- $budding := where $posts ".Params.stage" "budding" -}}
+
+{{- range $evergreen -}}
   {{- if lt (len $picked) $limit -}}
     {{- $p := . -}}
     {{- if not (in $seenPaths $p.RelPermalink) -}}
@@ -26,6 +29,24 @@
           {{- $picked = $picked | append $p -}}
         {{- end -}}
       {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- range $evergreen -}}
+  {{- if lt (len $picked) $limit -}}
+    {{- if not (in $seenPaths .RelPermalink) -}}
+      {{- $seenPaths = $seenPaths | append .RelPermalink -}}
+      {{- $picked = $picked | append . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- range $budding -}}
+  {{- if lt (len $picked) $limit -}}
+    {{- if not (in $seenPaths .RelPermalink) -}}
+      {{- $seenPaths = $seenPaths | append .RelPermalink -}}
+      {{- $picked = $picked | append . -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
