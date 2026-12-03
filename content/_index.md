@@ -17,4 +17,4 @@ Posts grow organically across **[Categories](/categories/)**, multi-part **[Seri
 - **[Budding](/stage/budding/)** — active explorations, working prototypes, and evolving ideas.
 - **[Evergreen](/stage/evergreen/)** — thorough write-ups, complete walkthroughs, and polished references.
 
-Use the **Search** button in the top bar to query full article text offline via Pagefind, or explore the **Highlights** and **Series & Stages** slides in the panel alongside this feed.
+Use the **Search** button in the top bar to search across all articles instantly, or explore the **Highlights** and **Series & Stages** slides in the panel alongside this feed.
