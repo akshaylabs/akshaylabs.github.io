@@ -1,29 +1,55 @@
-# Akshay's Lab (`akshaylabs.github.io`)
+<div align="center">
 
-Personal technical blog and digital garden built with [Hugo](https://gohugo.io/) and the [hugo-brewm](https://github.com/foxihd/hugo-brewm) theme.
+# Akshay's Lab
 
-## Structure
+**Personal digital garden, technical notebook, and open space for experiments, write-ups, and ideas.**
 
-- `config/_default/` — `hugo.toml`, `languages.toml`, and `menus.en.toml`
-- `layouts/` — Custom overrides (`meta.html` with raster PNG social cards & fixed favicons, `index.feed.xml`, `timestamp.html`, `404.html`)
-- `content/post/` — Self-contained Hugo Page Bundles (`index.md` + `cover.*` + inline images)
-- `content/author/`, `categories/`, `series/`, `stage/` — Taxonomy & author term pages
-- `static/og/` — Generated `1200×630` PNG social cards paired with SVG-covered posts
-- `static/downloads/` — Organized per-post downloadable archives, scripts, and PDFs
-- `static/demos/` — Standalone interactive HTML/SVG demos
-- `static/vendor/` — Self-hosted player assets (`DPlayer`, `hls.js`)
-- `static/svg/flowlines/` — Self-hosted flowline cover SVGs
-- `assets/css/custom.css` — Theme visual overrides, dark/light Chroma tokens, table/accordion/embed styling, and responsive rules
-- `.github/workflows/hugo.yml` — Automated GitHub Pages build with Hugo Extended + Pagefind search indexing
+[![Live Site](https://img.shields.io/badge/Live%20Site-akshaylabs.github.io-0f172a?style=flat-square)](https://akshaylabs.github.io/)
+[![RSS Feed](https://img.shields.io/badge/Feed-RSS%20%2B%20XSL-1d4ed8?style=flat-square)](https://akshaylabs.github.io/index.xml)
+[![Zero Trackers](https://img.shields.io/badge/Privacy-Zero%20Cookies-15803d?style=flat-square)](https://akshaylabs.github.io/about/)
 
-## Local Development
+[Explore Posts](https://akshaylabs.github.io/post/) · [Categories](https://akshaylabs.github.io/categories/) · [Series](https://akshaylabs.github.io/series/) · [Garden Stages](https://akshaylabs.github.io/stage/) · [About](https://akshaylabs.github.io/about/)
 
-Using the sandboxed portable tools in `..\.tools\` or `..\preview.ps1`:
+</div>
 
-```powershell
-# Live-reload dev server
-..\preview.ps1
+---
 
-# Full production build + Pagefind search index
-..\preview.ps1 -WithSearch
-```
+## Overview
+
+**Akshay's Lab** is the source repository for [akshaylabs.github.io](https://akshaylabs.github.io/). Writing here grows organically over time across different domains—pairing practical engineering write-ups, tool teardowns, and standalone notes with reproducible configurations, interactive demos, and downloadable project archives.
+
+## Key Features
+
+- **Digital Garden Organization:** Posts evolve across **Seedling**, **Budding**, and **Evergreen** stages alongside **Categories**, **Series**, and **Tags**.
+- **Full-Text Offline Search:** Client-side static search index built on every deployment via **Pagefind**.
+- **Accessible Reading Experience:** Adaptive light, dark, and low-contrast palettes, adjustable typography, focus mode, reading-mode highlights, and OpenDyslexic font support.
+- **Self-Contained Bundles & Assets:** Articles bundle local covers, diagrams, interactive HTML/SVG demos, and downloadable scripts/archives cleanly.
+- **Zero Tracking:** No analytics scripts, third-party ad trackers, or tracking cookies.
+- **Styled Feeds:** Standards-compliant RSS & XML feeds paired with a browser-readable XSLT stylesheet at `/feed.xsl`.
+
+## Repository Layout
+
+| Directory | Purpose |
+| :--- | :--- |
+| `config/` | Site settings, taxonomies, languages, and navigation menus |
+| `content/post/` | Self-contained article bundles (`index.md`, local media, and metadata) |
+| `content/` | Homepage sections, author profile, about page, and taxonomy hub pages |
+| `layouts/` | Custom HTML/XML templates, dynamic shortcodes, and feed overrides |
+| `assets/` | Custom stylesheets, reading-mode enhancements, and typography rules |
+| `static/` | Per-post downloads, interactive demos, favicons, XSL feed styling, and SVG artwork |
+| `.github/workflows/` | Automated CI/CD build, search indexing, and GitHub Pages deployment |
+
+## Connect
+
+- **Website:** [akshaylabs.github.io](https://akshaylabs.github.io/)
+- **Author Profile:** [Akshay Pratap Singh](https://akshaylabs.github.io/author/akshay-pratap-singh/)
+- **GitHub:** [github.com/akshaylabs](https://github.com/akshaylabs)
+- **LinkedIn:** [linkedin.com/in/akshaylabs](https://www.linkedin.com/in/akshaylabs)
+- **Instagram:** [@akshaypratap_official](https://instagram.com/akshaypratap_official)
+- **Email:** [akshay.maildesk@gmail.com](mailto:akshay.maildesk@gmail.com)
+
+---
+
+<div align="center">
+<sub>2026 © Akshay Pratap Singh</sub>
+</div>
