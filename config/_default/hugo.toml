@@ -78,6 +78,7 @@ timeZone = 'Asia/Kolkata'
     coffeeStat = true
     HideHugoCredit = true
     AllowAIRobots = true
+    googleSiteVerification = 'CIHSzkagtgVGaEQVLh9Zzvmr-RMJZRWSyWMSA_TxIC0'
     ZenMode = false
     DisableFootBar = false
     unifiedFooter = true

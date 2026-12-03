@@ -62,6 +62,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+{{- with site.Params.googleSiteVerification }}
+<meta name="google-site-verification" content="{{ . }}">
+{{- end }}
 <title>{{ $title }}</title>
 <meta name="author" content="{{ $author }}">
 {{ with $desc -}}
