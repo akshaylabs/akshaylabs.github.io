@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fractal Noise Effect</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      background: #141418;
+      color: #f4f4f8;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .noise-container {
+      position: fixed;
+      inset: 0;
+      filter: url(#noise);
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .noise-svg { position: fixed; width: 0; height: 0; }
+    .label {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 1rem 1.5rem;
+      border-radius: 0.75rem;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .label h1 { font-size: 1.5rem; margin-bottom: 0.35rem; }
+    .label p { font-size: 0.9rem; opacity: 0.78; }
+  </style>
+</head>
+<body>
+  <div class="noise-container"></div>
+  <div class="label">
+    <h1>SVG Fractal Film Grain</h1>
+    <p>Animated feTurbulence + discrete color transfer overlay</p>
+  </div>
+
+  <svg class="noise-svg">
+    <defs>
+      <filter id="noise">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="4" stitchTiles="stitch"/>
+        <feColorMatrix type="saturate" values="0.15"/>
+        <feComponentTransfer>
+          <feFuncR type="discrete" tableValues="0 0.5 1"/>
+          <feFuncG type="discrete" tableValues="0 0.5 1"/>
+          <feFuncB type="discrete" tableValues="0 0.5 1"/>
+        </feComponentTransfer>
+        <feGaussianBlur stdDeviation="0.5"/>
+        <feBlend mode="overlay" in="SourceGraphic" result="blend"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const noiseFilter = document.querySelector('#noise feTurbulence');
+      let seed = Math.random() * 100;
+      function updateNoise() {
+        if (!noiseFilter) return;
+        seed += 0.02;
+        const baseFreq = 0.85 + Math.sin(seed) * 0.02;
+        const octaves = Math.max(1, Math.round(4 + Math.sin(seed * 0.7)));
+        noiseFilter.setAttribute('baseFrequency', `${baseFreq.toFixed(4)} ${baseFreq.toFixed(4)}`);
+        noiseFilter.setAttribute('numOctaves', octaves);
+        if (Math.random() < 0.1) {
+          noiseFilter.setAttribute('seed', Math.floor(Math.random() * 100));
+        }
+        requestAnimationFrame(updateNoise);
+      }
+      updateNoise();
+    });
+  </script>
+</body>
+</html>

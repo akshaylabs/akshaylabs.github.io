@@ -1,0 +1,10 @@
+[en]
+    contentDir = 'content'
+    disabled = false
+    locale = 'en-US'
+    direction = 'ltr'
+    label = 'English'
+    [en.pagination]
+        disableAliases = false
+        pagerSize = 8
+        path = 'page'

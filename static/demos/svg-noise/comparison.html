@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wavy Noise Water Effect Comparison</title>
+  <style>
+    :root {
+      --bg: #f0f0f0;
+      --card-bg: #ffffff;
+      --title-fg: #555;
+      --text-fg: #222;
+      --shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+    }
+    html[data-theme="dark"] {
+      --bg: #111318;
+      --card-bg: #1a1f2c;
+      --title-fg: #9ca3af;
+      --text-fg: #f3f4f6;
+      --shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      background-color: var(--bg);
+      padding: 16px;
+      font-family: system-ui, sans-serif;
+      transition: background-color 150ms ease;
+    }
+    .noise-container {
+      height: 150px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      background: var(--card-bg);
+      border: 1px solid rgba(128, 128, 128, 0.22);
+      box-shadow: var(--shadow);
+      transition: transform 0.25s ease;
+    }
+    .noise-container:hover { transform: scale(1.03); }
+    .noise-title {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      font-size: 0.78rem;
+      color: var(--title-fg);
+    }
+    .text-container {
+      font-family: Georgia, serif;
+      font-size: 1.75rem;
+      font-weight: bold;
+      color: var(--text-fg);
+    }
+    .noise-svg { position: fixed; width: 0; height: 0; }
+  </style>
+</head>
+<body>
+  <svg class="noise-svg">
+    <defs>
+      <filter id="noise-wavy-1">
+        <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="1" stitchTiles="stitch"/>
+        <feDisplacementMap in="SourceGraphic" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+        <feColorMatrix type="saturate" values="0.04"/>
+      </filter>
+      <filter id="water-effect-1"><feTurbulence type="fractalNoise" baseFrequency="0.008" numOctaves="1" stitchTiles="stitch"/><feDisplacementMap in="SourceGraphic" scale="4.5" xChannelSelector="R" yChannelSelector="G"/></filter>
+      <filter id="water-effect-2"><feTurbulence type="fractalNoise" baseFrequency="0.009" numOctaves="1" stitchTiles="stitch"/><feDisplacementMap in="SourceGraphic" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter>
+      <filter id="water-effect-3"><feTurbulence type="fractalNoise" baseFrequency="0.010" numOctaves="1" stitchTiles="stitch"/><feDisplacementMap in="SourceGraphic" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter>
+      <filter id="water-effect-4"><feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="1" stitchTiles="stitch"/><feDisplacementMap in="SourceGraphic" scale="4.5" xChannelSelector="R" yChannelSelector="G"/></filter>
+      <filter id="water-effect-5"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="1" stitchTiles="stitch"/><feDisplacementMap in="SourceGraphic" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter>
+      <filter id="water-effect-6"><feTurbulence type="fractalNoise" baseFrequency="0.007" numOctaves="1" stitchTiles="stitch"/><feDisplacementMap in="SourceGraphic" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter>
+    </defs>
+  </svg>
+
+  <div class="noise-container" style="filter: url(#noise-wavy-1);"><span class="noise-title">0.008 / scale 4.5</span><div class="text-container" style="filter: url(#water-effect-1)">Hello World</div></div>
+  <div class="noise-container" style="filter: url(#noise-wavy-1);"><span class="noise-title">0.009 / scale 3.5</span><div class="text-container" style="filter: url(#water-effect-2)">Hello World</div></div>
+  <div class="noise-container" style="filter: url(#noise-wavy-1);"><span class="noise-title">0.010 / scale 3.5</span><div class="text-container" style="filter: url(#water-effect-3)">Hello World</div></div>
+  <div class="noise-container" style="filter: url(#noise-wavy-1);"><span class="noise-title">0.011 / scale 4.5</span><div class="text-container" style="filter: url(#water-effect-4)">Hello World</div></div>
+  <div class="noise-container" style="filter: url(#noise-wavy-1);"><span class="noise-title">0.012 / scale 3.5</span><div class="text-container" style="filter: url(#water-effect-5)">Hello World</div></div>
+  <div class="noise-container" style="filter: url(#noise-wavy-1);"><span class="noise-title">0.007 / scale 3.5</span><div class="text-container" style="filter: url(#water-effect-6)">Hello World</div></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const filters = document.querySelectorAll('svg > defs > filter > feTurbulence');
+      filters.forEach(function (filter, idx) {
+        const initialFreq = parseFloat(filter.getAttribute('baseFrequency'));
+        let time = idx * 0.5;
+        function animate() {
+          time += 0.025;
+          const dynamicFreq = Math.max(0.004, initialFreq + Math.sin(time) * 0.001);
+          filter.setAttribute('baseFrequency', `${dynamicFreq.toFixed(5)} ${dynamicFreq.toFixed(5)}`);
+          requestAnimationFrame(animate);
+        }
+        animate();
+      });
+      function syncTheme() {
+        try {
+          const scheme = window.parent?.document?.body?.getAttribute('data-scheme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const isDark = scheme ? scheme === 'dark' : prefersDark;
+          document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        } catch (_) {}
+      }
+      syncTheme();
+      try {
+        if (window.parent?.document?.body) {
+          new MutationObserver(syncTheme).observe(window.parent.document.body, { attributes: true, attributeFilter: ['data-scheme'] });
+        }
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>

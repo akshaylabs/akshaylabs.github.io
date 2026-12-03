@@ -1,0 +1,10 @@
+{{- "<!-- timestamp.html -->" | safeHTML -}}
+{{- $dateMachine := "2006-01-02T15:04:05-07:00" }}
+{{- $dateOnly := "2006-01-02" }}
+{{- $hasMod := ne (.PublishDate.Format $dateOnly) (.Lastmod.Format $dateOnly) }}
+<div id="timestamp">
+    <span>{{ i18n "published" }} {{ i18n "on" | lower }}</span>
+    <time datetime="{{ .PublishDate.Format $dateMachine }}">{{- .PublishDate | time.Format ":date_long" -}}</time>{{ if $hasMod }} &middot;
+    <span>{{ i18n "modified" | lower }} {{ i18n "on" | lower }}</span>
+    <time datetime="{{ .Lastmod.Format $dateMachine }}">{{- .Lastmod | time.Format ":date_long" -}}</time>{{ end }}
+</div>

@@ -1,0 +1,137 @@
+## Base URL for the site
+baseURL = 'https://akshaylabs.github.io/'
+## Site title
+title = "Akshay's Lab"
+## Theme directory
+theme = 'hugo-brewm'
+## Strip generator meta tag
+disableHugoGeneratorInject = true
+## Disable GitInfo so portable Hugo builds cleanly without git on PATH
+enableGitInfo = false
+## Convert URLs to absolute URLs
+canonifyURLs = true
+## Default language for content
+defaultContentLanguage = 'en'
+## Single-language site served at root (/)
+defaultContentLanguageInSubdir = false
+## Ignore temporary / editor / reference files
+ignoreFiles = ['\.redacted', '\.old', '\.bak', '\.tmp', '\.swp', '\.DS_Store', 'fonts\.uri\.txt$', 'fonts[/\\]README\.md$']
+## Generate robots.txt
+enableRobotsTXT = true
+## Timezone
+timeZone = 'Asia/Kolkata'
+
+[frontmatter]
+    date = [':default']
+    expiryDate = ['expiryDate', 'unpublishdate', ':default']
+    lastmod = ['lastmod', ':default']
+
+[markup]
+    [markup.tableOfContents]
+        startLevel = 2
+        endLevel = 3
+        ordered = false
+
+    [markup.highlight]
+        codeFences = true
+        lineNoStart = 1
+        lineNos = false
+        lineNumbersInTable = true
+        noClasses = false
+        tabWidth = 4
+
+    [markup.goldmark]
+        [markup.goldmark.renderer]
+            unsafe = true
+        [markup.goldmark.extensions]
+            [markup.goldmark.extensions.passthrough]
+                enable = true
+                [markup.goldmark.extensions.passthrough.delimiters]
+                    block = [['\[', '\]'], ['$$', '$$'], ['\begin{equation}', '\end{equation}'], ['\begin{align}', '\end{align}']]
+                    inline = [['\(', '\)'], ['$', '$']]
+
+[outputs]
+    home = ['html', 'rss', 'json', 'feed']
+
+[outputFormats]
+    [outputFormats.FEED]
+        mediaType = 'application/rss+xml'
+        baseName = 'feed'
+        isPlainText = false
+        rel = 'alternate'
+
+[services.rss]
+    limit = -1
+
+[taxonomies]
+    category = 'categories'
+    tag = 'tags'
+    series = 'series'
+    stage = 'stage'
+    author = 'author'
+
+[params]
+    title = "Akshay's Lab"
+    description = "Personal notebook, technical write-ups, experiments, and explorations across software and ideas by Akshay Pratap Singh."
+    copyright = "2026 &copy; Akshay Pratap Singh"
+    extMeta = true
+    coffeeStat = true
+    HideHugoCredit = true
+    AllowAIRobots = false
+    ZenMode = false
+    DisableFootBar = false
+    unifiedFooter = true
+
+    [params.author]
+        name = 'Akshay Pratap Singh'
+        email = 'akshay.maildesk@gmail.com'
+
+    [params.favicon]
+        ico = '/favicon/favicon.ico'
+        apple = '/favicon/apple-touch-icon.png'
+        png = '/favicon/favicon-32x32.png'
+        webmanifest = '/favicon/site.webmanifest'
+        appTitle = "Akshay's Lab"
+
+    [params.comments]
+        disabled = true
+
+    [params.logo]
+        logoType = true
+
+    [params.feed]
+        flowlines = true
+        flowlinesLimit = 22
+        overrideFlowlinesDir = '/svg/flowlines/'
+        flowlinesExt = 'svg'
+
+    [params.home]
+        disableSlide = false
+        disableListing = false
+        featuredListing = ['categories']
+
+    [params.posts]
+        justifying = false
+        noIndent = true
+        sfdefault = false
+        colophon = true
+        disableHistory = false
+        related = true
+        share = true
+
+    [params.search]
+        enable = true
+        pagefind = true
+
+    [params.typeface]
+        webSafe = false
+        roman = 'crimson'
+        sans = 'inter'
+        localHost = false
+
+    [params.socialCard]
+        enable = true
+        opengraph = true
+        twitter = true
+        schema = true
+        images = 'https://akshaylabs.github.io/img/profile-pic.png'

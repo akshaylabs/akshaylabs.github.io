@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wavy Noise Exploration</title>
+  <style>
+    :root {
+      --bg: #f0f0f0;
+      --card-bg: linear-gradient(135deg, #e7ecf5 0%, #f8f9fc 100%);
+      --title-fg: #444;
+      --text-fg: #1e2430;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    html[data-theme="dark"] {
+      --bg: #111318;
+      --card-bg: linear-gradient(135deg, #1a1f2c 0%, #232a3b 100%);
+      --title-fg: #9ca3af;
+      --text-fg: #f3f4f6;
+      --shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: var(--bg);
+      padding: 16px;
+      transition: background-color 150ms ease;
+    }
+    .noise-container {
+      width: 100%;
+      height: 260px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      background: var(--card-bg);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(128, 128, 128, 0.22);
+    }
+    .noise-title {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      font-family: system-ui, sans-serif;
+      font-size: 0.85rem;
+      color: var(--title-fg);
+    }
+    .noise-svg { position: fixed; width: 0; height: 0; }
+    .text-container {
+      font-family: Georgia, serif;
+      font-size: clamp(2.2rem, 7vw, 4.2rem);
+      font-weight: bold;
+      color: var(--text-fg);
+      filter: url(#water-effect);
+    }
+  </style>
+</head>
+<body>
+  <svg class="noise-svg">
+    <defs>
+      <filter id="noise-wavy">
+        <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="1" stitchTiles="stitch"/>
+        <feDisplacementMap in="SourceGraphic" scale="4.5" xChannelSelector="R" yChannelSelector="G"/>
+        <feColorMatrix type="saturate" values="0.04"/>
+      </filter>
+      <filter id="water-effect">
+        <feTurbulence type="fractalNoise" baseFrequency="0.008" numOctaves="1" stitchTiles="stitch"/>
+        <feDisplacementMap in="SourceGraphic" scale="6.5" xChannelSelector="R" yChannelSelector="G"/>
+        <feColorMatrix type="saturate" values="0.03"/>
+      </filter>
+    </defs>
+  </svg>
+  <div class="noise-container" style="filter: url(#noise-wavy);">
+    <span class="noise-title">Wavy Noise + Water Displacement</span>
+    <div class="text-container">Hello World</div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const filters = [
+        document.querySelector('#noise-wavy > feTurbulence'),
+        document.querySelector('#water-effect > feTurbulence'),
+      ];
+      function createWavyAnimation(filter) {
+        if (!filter) return;
+        const initialFreq = parseFloat(filter.getAttribute('baseFrequency'));
+        let time = 0;
+        function animate() {
+          time += 0.03;
+          const dynamicFreq = Math.max(0.004, initialFreq + Math.sin(time) * 0.0015);
+          filter.setAttribute('baseFrequency', `${dynamicFreq.toFixed(5)} ${dynamicFreq.toFixed(5)}`);
+          requestAnimationFrame(animate);
+        }
+        animate();
+      }
+      filters.forEach(createWavyAnimation);
+      function syncTheme() {
+        try {
+          const scheme = window.parent?.document?.body?.getAttribute('data-scheme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const isDark = scheme ? scheme === 'dark' : prefersDark;
+          document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        } catch (_) {}
+      }
+      syncTheme();
+      try {
+        if (window.parent?.document?.body) {
+          new MutationObserver(syncTheme).observe(window.parent.document.body, { attributes: true, attributeFilter: ['data-scheme'] });
+        }
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>

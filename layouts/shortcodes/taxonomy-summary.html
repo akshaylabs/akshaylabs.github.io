@@ -1,0 +1,10 @@
+{{- $tax := .Get "taxonomy" | default "categories" -}}
+{{- $showDesc := ne (.Get "desc") "false" -}}
+{{- $terms := index site.Taxonomies $tax -}}
+{{- if $terms -}}
+<ul>
+{{- range $terms.ByCount -}}
+  <li><a href="{{ .Page.Permalink }}">{{ .Page.Title }}</a> ({{ .Count }}){{- if and $showDesc .Page.Description }} — {{ .Page.Description }}{{- end }}</li>
+{{- end -}}
+</ul>
+{{- end -}}

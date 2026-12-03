@@ -1,0 +1,114 @@
+[[main]]
+  name       = 'Posts'
+  identifier = 'post'
+  pageRef    = '/post'
+  weight     = 1
+
+[[main]]
+  name       = 'Categories'
+  identifier = 'categories'
+  pageRef    = '/categories'
+  weight     = 2
+
+[[main]]
+  name       = 'Series'
+  identifier = 'series'
+  pageRef    = '/series'
+  weight     = 3
+
+[[main]]
+  name       = 'GitHub'
+  identifier = 'github'
+  weight     = 4
+  url        = 'https://github.com/akshaylabs'
+  pre        = 'github'
+  [[main.params]]
+    target   = '_blank'
+
+[[more]]
+  name       = 'About'
+  identifier = 'about'
+  pageRef    = '/about'
+  weight     = 1
+
+[[more]]
+  name       = 'Author'
+  identifier = 'author'
+  pageRef    = '/author/akshay-pratap-singh'
+  parent     = 'about'
+  weight     = 1
+
+[[more]]
+  name       = 'Garden Stages'
+  identifier = 'stage'
+  pageRef    = '/stage'
+  weight     = 2
+
+[[more]]
+  name       = 'Tags'
+  identifier = 'tags'
+  pageRef    = '/tags'
+  weight     = 3
+
+[[akshay-pratap-singh]]
+  name       = 'GitHub (akshaylabs)'
+  identifier = 'github-labs'
+  url        = 'https://github.com/akshaylabs'
+  weight     = 1
+  pre        = 'github'
+
+[[akshay-pratap-singh]]
+  name       = 'LinkedIn'
+  identifier = 'linkedin-profile'
+  url        = 'https://www.linkedin.com/in/akshaylabs'
+  weight     = 2
+  pre        = 'linkedin'
+
+[[akshay-pratap-singh]]
+  name       = 'Instagram'
+  identifier = 'instagram-profile'
+  url        = 'https://instagram.com/akshaypratap_official'
+  weight     = 3
+  pre        = 'instagram'
+
+[[akshay-pratap-singh]]
+  name       = 'Email'
+  identifier = 'email-profile'
+  url        = 'mailto:akshay.maildesk@gmail.com'
+  weight     = 4
+  pre        = 'email'
+
+[[footer]]
+  identifier = 'github'
+  url        = 'https://github.com/akshaylabs'
+  weight     = 1
+  name       = 'GitHub'
+  pre        = 'github'
+
+[[footer]]
+  identifier = 'linkedin'
+  url        = 'https://www.linkedin.com/in/akshaylabs'
+  weight     = 2
+  name       = 'LinkedIn'
+  pre        = 'linkedin'
+
+[[footer]]
+  identifier = 'instagram'
+  url        = 'https://instagram.com/akshaypratap_official'
+  weight     = 3
+  name       = 'Instagram'
+  pre        = 'instagram'
+
+[[footer]]
+  identifier = 'email'
+  url        = 'mailto:akshay.maildesk@gmail.com'
+  weight     = 4
+  name       = 'Email'
+  pre        = 'email'
+
+[[footer]]
+  identifier = 'rss'
+  url        = '/index.xml'
+  weight     = 5
+  name       = 'RSS'
+  pre        = 'rss'

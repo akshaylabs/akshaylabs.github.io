@@ -1,0 +1,62 @@
+{{- $limit := int (.Get "limit" | default 6) -}}
+{{- $posts := sort (where site.RegularPages "Type" "in" (slice "post" "articles")) "PublishDate" "desc" -}}
+{{- $picked := slice -}}
+{{- $seenCats := slice -}}
+{{- $seenPaths := slice -}}
+
+{{- range where $posts ".Params.featured" true -}}
+  {{- if lt (len $picked) $limit -}}
+    {{- $picked = $picked | append . -}}
+    {{- $seenPaths = $seenPaths | append .RelPermalink -}}
+    {{- with .Params.categories -}}
+      {{- $seenCats = $seenCats | append (index . 0) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- range $posts -}}
+  {{- if lt (len $picked) $limit -}}
+    {{- $p := . -}}
+    {{- if not (in $seenPaths $p.RelPermalink) -}}
+      {{- with $p.Params.categories -}}
+        {{- $cat := index . 0 -}}
+        {{- if not (in $seenCats $cat) -}}
+          {{- $seenCats = $seenCats | append $cat -}}
+          {{- $seenPaths = $seenPaths | append $p.RelPermalink -}}
+          {{- $picked = $picked | append $p -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- range $posts -}}
+  {{- if lt (len $picked) $limit -}}
+    {{- if not (in $seenPaths .RelPermalink) -}}
+      {{- $seenPaths = $seenPaths | append .RelPermalink -}}
+      {{- $picked = $picked | append . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+<div class="column pin">
+{{- range $idx, $p := $picked -}}
+  {{- $img := partial "page/cover.html" (dict "page" $p) -}}
+  {{- if not $img -}}
+    {{- $flowMax := site.Params.Feed.FlowlinesLimit | default 22 -}}
+    {{- $n := add (mod (add (mul $idx 3) (len $p.Title)) $flowMax) 1 -}}
+    {{- $img = printf "/svg/flowlines/%d.svg" $n -}}
+  {{- end -}}
+  {{- $tags := first 2 ($p.Params.tags | default slice) -}}
+  {{- $quote := delimit $tags " · " -}}
+  {{- if not $quote -}}
+    {{- $quote = delimit (first 1 ($p.Params.categories | default slice)) "" -}}
+  {{- end -}}
+  <div>
+    <a href="{{ $p.RelPermalink }}" class="has-img has-aria-label-top has-quote" aria-label="{{ $p.Title | truncate 38 }}">
+      <img src="{{ $img }}" alt="{{ $p.Title }}" loading="lazy">
+      {{- with $quote }}<div>{{ . }}</div>{{ end -}}
+    </a>
+  </div>
+{{- end -}}
+</div>
