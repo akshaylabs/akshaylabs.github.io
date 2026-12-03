@@ -1,0 +1,69 @@
+/* Clean XML display stylesheet for /sitemap.xml in browsers without default XSLT */
+
+urlset {
+  display: block;
+  box-sizing: border-box;
+  min-height: 100vh;
+  margin: 0;
+  padding: 2rem calc(max(1.25rem, (100vw - 56rem) / 2)) 4rem;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  background: #f9f9f9;
+  color: #111111;
+}
+
+@media (prefers-color-scheme: dark) {
+  urlset {
+    background: #111111;
+    color: #f4f4f5;
+  }
+}
+
+urlset::before {
+  display: block;
+  content: "XML Sitemap — All indexable URLs on akshaylabs.github.io";
+  font-size: 1.25rem;
+  font-weight: 700;
+  padding-bottom: 0.9rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+url {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.55rem 0.85rem;
+  margin-bottom: 0.45rem;
+  border: 1px solid rgba(128, 128, 128, 0.2);
+  border-radius: 0.4rem;
+  background: rgba(128, 128, 128, 0.03);
+}
+
+loc {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86rem;
+  color: #0033bb;
+  word-break: break-all;
+}
+
+@media (prefers-color-scheme: dark) {
+  loc {
+    color: #ffaa00;
+  }
+}
+
+lastmod {
+  display: block;
+  font-size: 0.78rem;
+  color: #6b7280;
+}
+
+changefreq,
+priority {
+  display: none;
+}
