@@ -22,7 +22,12 @@
 {{- $desc = $desc | plainify | htmlUnescape | truncate 150 }}
 {{- $cover := partial "page/cover.html" (dict "page" .) }}
     {{- if or (not $cover) .IsHome }}
-        {{- $cover = or site.Params.images site.Params.socialCard.images }}
+        {{- $cfgImg := or site.Params.images site.Params.socialCard.images "/img/profile-pic.png" }}
+        {{- if reflect.IsSlice $cfgImg }}
+            {{- $cover = index $cfgImg 0 }}
+        {{- else }}
+            {{- $cover = $cfgImg }}
+        {{- end }}
     {{- end }}
     {{- /* Use raster PNG fallback for social scrapers when post cover is SVG */ -}}
     {{- if and .IsPage (strings.HasSuffix $cover ".svg") }}
@@ -36,7 +41,9 @@
             {{- if fileExists $ogRel }}
                 {{- $cover = (printf "/og/%s.png" $slug) | absURL }}
             {{- else }}
-                {{- $cover = (or site.Params.images site.Params.socialCard.images "/img/profile-pic.png") | absURL }}
+                {{- $fbImg := or site.Params.images site.Params.socialCard.images "/img/profile-pic.png" }}
+                {{- if reflect.IsSlice $fbImg }}{{- $fbImg = index $fbImg 0 }}{{- end }}
+                {{- $cover = $fbImg | absURL }}
             {{- end }}
         {{- end }}
     {{- else if $cover }}
@@ -180,53 +187,48 @@
 {{- end }}
 
 {{- define "jsonLD" }}
-    {{ "<!-- jsonLD -->" | safeHTML -}}
-    <script type="application/ld+json">
-        {
-            "@context": "https://schema.org",
-            "@type": "Article",
-            "mainEntityOfPage": {
-                "@type": "WebPage",
-                "@id": "{{ .Permalink | safeURL }}"
-            },
-            "headline": "{{ .title }}",
-            {{- with .desc }}
-            "description": "{{ . }}",
-            {{- end }}
-            {{- with .cover }}
-            "image": "{{ . }}",
-            {{- end }}
-            {{- with .PublishDate }}
-            "datePublished": "{{ . }}",
-            {{- end }}
-            {{- with .Lastmod }}
-            "dateModified": "{{ . }}",
-            {{- end }}
-            {{- with .author }}
-            "author": {
-                "@type": "Person",
-                "name": "{{ . }}"
-            },
-            {{- end }}
-            {{- $authors := or (.page.GetTerms "authors") (.page.GetTerms "author") }}
-            {{- with $authors }}
-                {{ range . }}
-                    "author": {
-                            "@type": "Person",
-                            "name": "{{ humanize .LinkTitle | title }}"
-                        },
-                {{- end }}
-            {{- end }}
-            "publisher": {
-                "@type": "Organization",
-                "name": "{{ .siteTitle }}",
-                {{- with site.Params.logo.logomark }}
-                "logo": {
-                    "@type": "ImageObject",
-                    "url": "{{ . | absURL }}"
-                }
-                {{- end }}
-            }
-        }
-    </script>
+    {{- $formalName := or site.Params.Author.name .author }}
+    {{- $authorURL := "/author/akshay-pratap-singh/" | absURL }}
+    {{- $person := dict "@type" "Person" "name" $formalName "url" $authorURL }}
+    {{- $ld := dict }}
+    {{- if .page.IsHome }}
+        {{- $ld = dict
+            "@context" "https://schema.org"
+            "@type" "WebSite"
+            "name" .siteTitle
+            "url" .permalink
+            "description" .desc
+            "inLanguage" (or site.Language.Locale site.Language.LanguageCode "en-US")
+            "author" $person
+        }}
+    {{- else if eq .page.Params.type "post" }}
+        {{- $ld = dict
+            "@context" "https://schema.org"
+            "@type" "BlogPosting"
+            "mainEntityOfPage" (dict "@type" "WebPage" "@id" .permalink)
+            "headline" .title
+            "url" .permalink
+            "datePublished" .publishDate
+            "dateModified" .lastMod
+            "wordCount" .page.WordCount
+            "inLanguage" (or site.Language.Locale site.Language.LanguageCode "en-US")
+            "author" $person
+            "publisher" $person
+        }}
+        {{- with .desc }}{{- $ld = merge $ld (dict "description" .) }}{{- end }}
+        {{- with .cover }}{{- $ld = merge $ld (dict "image" .) }}{{- end }}
+        {{- with .keywords }}{{- $ld = merge $ld (dict "keywords" (delimit . ", ")) }}{{- end }}
+    {{- else }}
+        {{- $ld = dict
+            "@context" "https://schema.org"
+            "@type" "WebPage"
+            "name" .title
+            "url" .permalink
+            "inLanguage" (or site.Language.Locale site.Language.LanguageCode "en-US")
+            "author" $person
+        }}
+        {{- with .desc }}{{- $ld = merge $ld (dict "description" .) }}{{- end }}
+        {{- with .cover }}{{- $ld = merge $ld (dict "image" .) }}{{- end }}
+    {{- end }}
+    <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
 {{- end }}
