@@ -9,4 +9,4 @@ params:
 
 - [Author Profile](/author/akshay-pratap-singh/)
 - [About Akshay's Lab](/about/)
-- [RSS Feed](/index.xml)
+- [RSS Feed](/feed/)
