@@ -1,30 +1,80 @@
 {{- $limit := int (.Get "limit" | default 6) -}}
-{{- $posts := sort (where site.RegularPages "Type" "in" (slice "post" "articles")) "PublishDate" "desc" -}}
-{{- $picked := slice -}}
-{{- $seenCats := slice -}}
-{{- $seenPaths := slice -}}
+{{- $maxPerCat := int (.Get "maxPerCategory" | default 2) -}}
+{{- $posts := where site.RegularPages "Type" "in" (slice "post" "articles") -}}
+{{- $nowUnix := now.Unix -}}
+{{- $scored := slice -}}
 
-{{- range where $posts ".Params.featured" true -}}
-  {{- if lt (len $picked) $limit -}}
-    {{- $picked = $picked | append . -}}
-    {{- $seenPaths = $seenPaths | append .RelPermalink -}}
-    {{- with .Params.categories -}}
-      {{- $seenCats = $seenCats | append (index . 0) -}}
+{{- range $posts -}}
+  {{- $p := . -}}
+  {{- $stage := lower (or $p.Params.stage "") -}}
+  {{- $score := 20 -}}
+  {{- if eq $stage "evergreen" -}}
+    {{- $score = 140 -}}
+  {{- else if eq $stage "budding" -}}
+    {{- $score = 85 -}}
+  {{- end -}}
+
+  {{- /* Depth bonus from word count (capped at +25 for 3,000+ words) */ -}}
+  {{- $depth := div $p.WordCount 120 -}}
+  {{- if gt $depth 25 }}{{- $depth = 25 -}}{{- end -}}
+  {{- $score = add $score $depth -}}
+
+  {{- /* Recency bonus (+30 when new, decaying by 1 pt per 15 days) */ -}}
+  {{- $ageDays := div (sub $nowUnix $p.PublishDate.Unix) 86400 -}}
+  {{- if lt $ageDays 0 }}{{- $ageDays = 0 -}}{{- end -}}
+  {{- $recency := sub 30 (div $ageDays 15) -}}
+  {{- if lt $recency 0 }}{{- $recency = 0 -}}{{- end -}}
+  {{- $score = add $score $recency -}}
+
+  {{- /* Richness signals: TOC, series context, real media cover */ -}}
+  {{- if $p.Params.toc }}{{- $score = add $score 5 -}}{{- end -}}
+  {{- if $p.Params.series }}{{- $score = add $score 3 -}}{{- end -}}
+  {{- $realCover := partial "page/cover.html" (dict "page" $p) -}}
+  {{- if and $realCover (not (strings.Contains $realCover "/svg/flowlines/")) -}}
+    {{- $score = add $score 8 -}}
+  {{- end -}}
+
+  {{- if $p.Params.featured }}{{- $score = add $score 10000 -}}{{- end -}}
+
+  {{- $cat := "" -}}
+  {{- with $p.Params.categories -}}
+    {{- $cat = index . 0 -}}
+  {{- end -}}
+  {{- $eligible := or (eq $stage "evergreen") (and (eq $stage "budding") (ge $p.WordCount 500)) -}}
+  {{- $sortKey := printf "%06d-%012d" $score $p.PublishDate.Unix -}}
+
+  {{- $isFeat := cond (eq $p.Params.featured true) true false -}}
+  {{- $scored = $scored | append (dict "key" $sortKey "score" $score "cat" $cat "eligible" $eligible "featured" $isFeat "page" $p) -}}
+{{- end -}}
+
+{{- $ranked := sort $scored "key" "desc" -}}
+{{- $picked := slice -}}
+{{- $seenPaths := slice -}}
+{{- $catCounts := dict -}}
+
+{{- /* Pass 1: Explicit featured: true posts always take priority */ -}}
+{{- range $ranked -}}
+  {{- if and .featured (lt (len $picked) $limit) -}}
+    {{- $p := .page -}}
+    {{- $picked = $picked | append $p -}}
+    {{- $seenPaths = $seenPaths | append $p.RelPermalink -}}
+    {{- with .cat -}}
+      {{- $cur := index $catCounts . | default 0 -}}
+      {{- $catCounts = merge $catCounts (dict . (add $cur 1)) -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
 
-{{- $evergreen := where $posts ".Params.stage" "evergreen" -}}
-{{- $budding := where $posts ".Params.stage" "budding" -}}
-
-{{- range $evergreen -}}
-  {{- if lt (len $picked) $limit -}}
-    {{- $p := . -}}
-    {{- if not (in $seenPaths $p.RelPermalink) -}}
-      {{- with $p.Params.categories -}}
-        {{- $cat := index . 0 -}}
-        {{- if not (in $seenCats $cat) -}}
-          {{- $seenCats = $seenCats | append $cat -}}
+{{- /* Pass 2: Round-robin across categories (Round 1 picks top eligible per category, Round 2 fills up to maxPerCat) */ -}}
+{{- range $round := seq 1 $maxPerCat -}}
+  {{- range $ranked -}}
+    {{- if and .eligible (lt (len $picked) $limit) -}}
+      {{- $p := .page -}}
+      {{- if not (in $seenPaths $p.RelPermalink) -}}
+        {{- $cat := or .cat "_uncategorized" -}}
+        {{- $cur := index $catCounts $cat | default 0 -}}
+        {{- if lt $cur $round -}}
+          {{- $catCounts = merge $catCounts (dict $cat (add $cur 1)) -}}
           {{- $seenPaths = $seenPaths | append $p.RelPermalink -}}
           {{- $picked = $picked | append $p -}}
         {{- end -}}
@@ -33,29 +83,13 @@
   {{- end -}}
 {{- end -}}
 
-{{- range $evergreen -}}
+{{- /* Pass 3: Fallback if fewer than limit eligible posts exist */ -}}
+{{- range $ranked -}}
   {{- if lt (len $picked) $limit -}}
-    {{- if not (in $seenPaths .RelPermalink) -}}
-      {{- $seenPaths = $seenPaths | append .RelPermalink -}}
-      {{- $picked = $picked | append . -}}
-    {{- end -}}
-  {{- end -}}
-{{- end -}}
-
-{{- range $budding -}}
-  {{- if lt (len $picked) $limit -}}
-    {{- if not (in $seenPaths .RelPermalink) -}}
-      {{- $seenPaths = $seenPaths | append .RelPermalink -}}
-      {{- $picked = $picked | append . -}}
-    {{- end -}}
-  {{- end -}}
-{{- end -}}
-
-{{- range $posts -}}
-  {{- if lt (len $picked) $limit -}}
-    {{- if not (in $seenPaths .RelPermalink) -}}
-      {{- $seenPaths = $seenPaths | append .RelPermalink -}}
-      {{- $picked = $picked | append . -}}
+    {{- $p := .page -}}
+    {{- if not (in $seenPaths $p.RelPermalink) -}}
+      {{- $seenPaths = $seenPaths | append $p.RelPermalink -}}
+      {{- $picked = $picked | append $p -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
@@ -65,18 +99,18 @@
   {{- $img := partial "page/cover.html" (dict "page" $p) -}}
   {{- if not $img -}}
     {{- $flowMax := site.Params.Feed.FlowlinesLimit | default 22 -}}
-    {{- $n := add (mod (add (mul $idx 3) (len $p.Title)) $flowMax) 1 -}}
+    {{- $n := add (mod (add (mul $idx 5) (len $p.Title)) $flowMax) 1 -}}
     {{- $img = printf "/svg/flowlines/%d.svg" $n -}}
   {{- end -}}
-  {{- $tags := first 2 ($p.Params.tags | default slice) -}}
-  {{- $quote := delimit $tags " · " -}}
-  {{- if not $quote -}}
-    {{- $quote = delimit (first 1 ($p.Params.categories | default slice)) "" -}}
+  {{- $catLabel := "" -}}
+  {{- with $p.Params.categories -}}
+    {{- $catLabel = index . 0 -}}
   {{- end -}}
+  {{- $meta := cond (ne $catLabel "") (printf "%s · %d min" $catLabel $p.ReadingTime) (printf "%d min read" $p.ReadingTime) -}}
   <div>
-    <a href="{{ $p.RelPermalink }}" class="has-img has-aria-label-top has-quote" aria-label="{{ $p.Title | truncate 38 }}">
+    <a href="{{ $p.RelPermalink }}" class="has-img has-aria-label-top has-quote" aria-label="{{ $p.Title | truncate 46 }}">
       <img src="{{ $img }}" alt="{{ $p.Title }}" loading="lazy">
-      {{- with $quote }}<div>{{ . }}</div>{{ end -}}
+      <div class="pin__meta">{{ $meta }}</div>
     </a>
   </div>
 {{- end -}}
