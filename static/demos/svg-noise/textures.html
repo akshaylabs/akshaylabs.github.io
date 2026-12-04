@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SVG Noise Texture Presets</title>
+  <style>
+    :root {
+      --bg: #f0f0f0;
+      --card-bg: #fafafa;
+      --title-fg: #1a1a1a;
+      --shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+    html[data-theme="dark"] {
+      --bg: #111318;
+      --card-bg: #1c212b;
+      --title-fg: #e5e7eb;
+      --shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      padding: 16px;
+      background: var(--bg);
+      font-family: system-ui, -apple-system, sans-serif;
+      transition: background-color 150ms ease;
+    }
+    .container {
+      height: 150px;
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid rgba(128, 128, 128, 0.24);
+      background: var(--card-bg);
+      color: var(--title-fg);
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .noise-container {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .noise-svg { position: fixed; width: 0; height: 0; }
+    h2 {
+      position: relative;
+      z-index: 1;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <svg class="noise-svg">
+    <defs>
+      <filter id="noise-grainy">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="6" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0" />
+        <feComponentTransfer>
+          <feFuncR type="discrete" tableValues="0 0.8 1" />
+          <feFuncG type="discrete" tableValues="0 0.8 1" />
+          <feFuncB type="discrete" tableValues="0 0.8 1" />
+        </feComponentTransfer>
+        <feGaussianBlur stdDeviation="0.2" />
+        <feBlend mode="overlay" in="SourceGraphic" result="blend" />
+      </filter>
+      <filter id="noise-glassmorphic">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="4" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0.15" />
+        <feComponentTransfer>
+          <feFuncR type="discrete" tableValues="0 0.9 1" />
+          <feFuncG type="discrete" tableValues="0 0.9 1" />
+          <feFuncB type="discrete" tableValues="0 0.9 1" />
+        </feComponentTransfer>
+        <feGaussianBlur stdDeviation="5" />
+        <feBlend mode="overlay" in="SourceGraphic" result="blend" />
+      </filter>
+      <filter id="noise-neumorphic">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="4" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0.1" />
+        <feComponentTransfer>
+          <feFuncR type="discrete" tableValues="0 0.85 1" />
+          <feFuncG type="discrete" tableValues="0 0.85 1" />
+          <feFuncB type="discrete" tableValues="0 0.85 1" />
+        </feComponentTransfer>
+        <feGaussianBlur stdDeviation="2" />
+        <feBlend mode="overlay" in="SourceGraphic" result="blend" />
+      </filter>
+      <filter id="noise-fluid">
+        <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0.1" />
+        <feComponentTransfer>
+          <feFuncR type="discrete" tableValues="0 0.95 1" />
+          <feFuncG type="discrete" tableValues="0 0.95 1" />
+          <feFuncB type="discrete" tableValues="0 0.95 1" />
+        </feComponentTransfer>
+        <feGaussianBlur stdDeviation="7" />
+        <feBlend mode="overlay" in="SourceGraphic" result="blend" />
+      </filter>
+      <filter id="noise-abstract">
+        <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="4" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0.2" />
+        <feComponentTransfer>
+          <feFuncR type="discrete" tableValues="0 0.95 1" />
+          <feFuncG type="discrete" tableValues="0 0.95 1" />
+          <feFuncB type="discrete" tableValues="0 0.95 1" />
+        </feComponentTransfer>
+        <feGaussianBlur stdDeviation="1" />
+        <feBlend mode="overlay" in="SourceGraphic" result="blend" />
+      </filter>
+      <filter id="noise-layered">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" seed="1" stitchTiles="stitch" result="turb1" />
+        <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="3" seed="2" stitchTiles="stitch" result="turb2" />
+        <feBlend in="turb1" in2="turb2" mode="multiply" result="blendTurb" />
+        <feColorMatrix in="blendTurb" type="saturate" values="0.2" />
+        <feComponentTransfer>
+          <feFuncR type="discrete" tableValues="0 0.85 1" />
+          <feFuncG type="discrete" tableValues="0 0.85 1" />
+          <feFuncB type="discrete" tableValues="0 0.85 1" />
+        </feComponentTransfer>
+        <feGaussianBlur stdDeviation="1.5" in="blendTurb" result="blur" />
+        <feBlend mode="overlay" in="SourceGraphic" in2="blur" result="blend" />
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="container">
+    <h2>Grainy Noise</h2>
+    <div class="noise-container" style="filter: url(#noise-grainy);"></div>
+  </div>
+  <div class="container">
+    <h2>Glassmorphic Noise</h2>
+    <div class="noise-container" style="filter: url(#noise-glassmorphic);"></div>
+  </div>
+  <div class="container">
+    <h2>Neumorphic Noise</h2>
+    <div class="noise-container" style="filter: url(#noise-neumorphic);"></div>
+  </div>
+  <div class="container">
+    <h2>Fluid Noise</h2>
+    <div class="noise-container" style="filter: url(#noise-fluid);"></div>
+  </div>
+  <div class="container">
+    <h2>Abstract Noise</h2>
+    <div class="noise-container" style="filter: url(#noise-abstract);"></div>
+  </div>
+  <div class="container">
+    <h2>Layered Noise</h2>
+    <div class="noise-container" style="filter: url(#noise-layered);"></div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const noiseFilters = document.querySelectorAll('svg > defs > filter > feTurbulence');
+      noiseFilters.forEach(function (noiseFilter, idx) {
+        const initialFreq = parseFloat(noiseFilter.getAttribute('baseFrequency'));
+        const initialOct = parseInt(noiseFilter.getAttribute('numOctaves'), 10);
+        let seed = idx * 0.7 + Math.random() * 10;
+
+        function animate() {
+          seed += 0.02;
+          const baseFreq = Math.max(0.05, initialFreq + Math.sin(seed) * 0.02);
+          const numOctaves = Math.max(1, Math.round(initialOct + Math.sin(seed * 0.7) * 0.5));
+          noiseFilter.setAttribute('baseFrequency', `${baseFreq.toFixed(4)} ${baseFreq.toFixed(4)}`);
+          noiseFilter.setAttribute('numOctaves', numOctaves);
+          if (Math.random() < 0.08) {
+            noiseFilter.setAttribute('seed', Math.floor(Math.random() * 100));
+          }
+          requestAnimationFrame(animate);
+        }
+        animate();
+      });
+
+      function syncTheme() {
+        try {
+          const scheme = window.parent?.document?.body?.getAttribute('data-scheme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const isDark = scheme ? scheme === 'dark' : prefersDark;
+          document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        } catch (_) {}
+      }
+      syncTheme();
+      try {
+        if (window.parent?.document?.body) {
+          new MutationObserver(syncTheme).observe(window.parent.document.body, {
+            attributes: true,
+            attributeFilter: ['data-scheme']
+          });
+        }
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>
